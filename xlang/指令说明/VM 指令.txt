@@ -1,0 +1,123 @@
+【指令】
+
+1、mov 传送。
+
+	mov ax, 1       // 将 int 1 传送到 ax 单元
+	mov bx, 1.05    // 将 double 1.05 传送到 bx 单元
+	mov cx, dx      // 将 dx 的值传送到 cx 单元
+	mov dx, “china” // 将 字符串 china 传送到 dx 单元
+
+	mov sp, 1       // ERROR: sp 只读
+
+	mov ds, 1.5     // ERROR: ds 只能接受 int
+
+2、add、sub、mul、div、mod、idv 指令。
+
+	add ax, sp      // ax = ax + sp, sp 可以读，不能写
+	sub ax, 5       // ax = ax - 5
+	mul cx, 10      // cx = cx * 10
+	div dx, ax      // dx = dx / ax
+	mod bx, 10      // bx = bx % 10, 取余
+
+	add ax, “abc”   // 字符串相加，其它类型的值转为字符串
+	sub ax, 4       // 如果 ax 值是字符串，则减掉后面 4 个字符
+	sub ax, “abc”   // 如果 ax 值是字符串，则过滤掉 abc 子串
+	mul bx, 2       // 如果 bx 值是字符串，则 bx 自己相加 1 次。china -> chinachina
+
+	div cx, “aaa”   // ERROR：字符串不支持 div，如果 cx 值为字符串，div cx，2 同样不支持
+	mod cx, “aaa”   // ERROR：同上
+
+	idv cx, 100     // cx = floor(cx / 100.0) 除法取整
+
+3、inc、dec 指令。
+
+	inc cx          // cx = cx + 1
+	dec ds          // ds = ds - 1
+
+4、数据基址 ds 的作用。
+
+	[ ] 中括号包围起来的单元或变量，不是一个数值，而是数组数据的数组下标，从 0 开始计数，数组数据最大单元 0-65535 （0x0000-0xFFFF）。
+	[ ] 里面的下标，还需要与 ds 的值相加，才是真正的数字下标。
+
+	mov ds, 0
+	mov ax, [5]     // 0 + 5 = 5, 数据数组[5] 的值，被传送到 ax 单元
+
+	mov ds, 3
+	mov bx, 3
+	add ax, [bx]    // bx 的值为 3，ds 基址为 3， 3 + 3 = 6，将数组数据下标 6 的单元传送到 ax
+
+5、push、pop 指令。
+
+	push 1          // 将 1 进栈，sp 自动 + 1, 栈大小为 1024 个单元。
+	push ax         // 将 ax 的值进栈，sp 自动 + 1
+
+	pop bx          // 将栈顶数值出栈，传送到 bx，sp 自动 - 1, 空栈如果执行 pop，将导致异常
+	mov ds, 2
+	pop [8]         // 将栈顶数值出栈，传送到数据数组[2+8=10] 下标单元
+	pop             // 将栈顶数值出栈，并抛弃
+
+6、jmp、jnc 指令。
+
+	loop:           // 标签，正常执行到这里，会下滑一行继续执行
+	jmp loop        // 无条件转跳到 loop 标签，重新执行
+
+	label_1:
+	mov cx, 1
+	jnc label_1     // cx <> 0 时，转跳到 label_1 标签，重新执行, 否则下滑执行。标签名字只能是字母、_、数字，数字不能开头
+
+7、cmp 指令。
+
+	cmp ax, 1       // 比较 2 个值，比较结果自动传入 Flag 单元。0 相等，1 前者大，-1 前者小。可比较字符串
+
+8、int 指令。
+
+	int 1           // 从控制台读取一行字符串，并自动 push 到栈顶
+	int 2           // 从控制台读取一个数值，并自动 push 到栈顶
+	int 3           // 获取系统时钟，放到栈顶，精度：微秒
+
+	int 10          // 将栈顶的内容输出到控制台，随后 pop
+	int 11          // 控制台输出换行
+
+---------------------------------------------------------------------------
+
+【程序示例】
+
+1、计算 1 + 2 + 3 + ... + 100 的和。
+
+	mov cx, 100
+	mov ax, 0
+	mov bx, 1
+
+loop:
+	add ax, bx
+	inc bx
+	dec cx
+	jnc loop
+
+	push ax
+	int 10
+
+
+2、第二种稍简化的写法
+
+	mov cx, 100
+	mov ax, 0
+
+loop:
+	add ax, cx
+	dec cx
+	jnc loop
+
+	push ax
+	int 10
+
+
+3、第三种高效写法：
+
+	mov ax, 1
+	add ax, 100
+	mul ax, 100
+	div ax, 2
+
+	push ax
+	int 10

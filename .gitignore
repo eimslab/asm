@@ -1,0 +1,7 @@
+asm86/Cargo.lock
+asm86/target
+asm86/bin
+
+xlang/src/rust/Cargo.lock
+xlang/src/rust/target
+xlang/bin
